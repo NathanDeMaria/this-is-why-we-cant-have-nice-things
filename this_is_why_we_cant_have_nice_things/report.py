@@ -200,10 +200,11 @@ def write_csv(rows: Sequence[dict], path: Path) -> None:
 
 
 def markdown(rows: Sequence[dict]) -> str:
+    kinds = " | ".join(kind.value.replace("_", " ") for kind in KINDS)
     header = (
-        "| coach | teams | seasons | games | timeouts | clock | icing | high leverage "
-        "| offense not ready | defense not ready | WP lost / game (pts) |\n"
-        "|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|\n"
+        f"| coach | teams | seasons | games | timeouts | {kinds} "
+        "| WP lost / game (pts) |\n"
+        "|---|---|---|--:|--:|" + "--:|" * len(KINDS) + "--:|\n"
     )
 
     def cell(row: dict, kind: Kind) -> str:
@@ -211,10 +212,9 @@ def markdown(rows: Sequence[dict]) -> str:
 
     lines = [
         f"| {r['coach']} | {r['teams']} | {r['seasons']} | {r['games']} "
-        f"| {r['timeouts']} | {cell(r, Kind.CLOCK)} | {cell(r, Kind.ICING)} "
-        f"| {cell(r, Kind.HIGH_LEVERAGE)} | {cell(r, Kind.OFFENSE_NOT_READY)} "
-        f"| {cell(r, Kind.DEFENSE_NOT_READY)} "
-        f"| {r['wp_lost_per_game_pts']:.2f} ± {r['wp_lost_se_pts']:.2f} |"
+        f"| {r['timeouts']} | "
+        + " | ".join(cell(r, kind) for kind in KINDS)
+        + f" | {r['wp_lost_per_game_pts']:.2f} ± {r['wp_lost_se_pts']:.2f} |"
         for r in rows
     ]
     return header + "\n".join(lines) + "\n"
@@ -241,6 +241,7 @@ def calls_rows(valued: Sequence[Valued], team_games: Sequence[tuple]) -> list[di
                 "opponent_timeouts": c.opponent_timeouts,
                 "clock_running": c.clock_running,
                 "next_play_type": c.next_play_type,
+                "next_play_past_flags": c.next_play_past_flags,
                 "down": s.down,
                 "distance": s.distance,
                 "yardline": s.yardline,

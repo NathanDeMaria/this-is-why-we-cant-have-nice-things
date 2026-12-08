@@ -13,6 +13,7 @@ def _call(
     on_offense: bool = True,
     running: bool = False,
     next_type: str = "Rush",
+    past_flags: str | None = None,
     down: int = 2,
     distance: int = 7,
     yardline: int = 50,
@@ -49,6 +50,7 @@ def _call(
         opponent_timeouts=3,
         clock_running=running,
         next_play_type=next_type,
+        next_play_past_flags=past_flags or next_type,
         state=state,
     )
 
@@ -80,6 +82,29 @@ def test_a_big_swing_is_high_leverage_whatever_the_down() -> None:
 def test_a_fourth_down_that_swings_little_is_not() -> None:
     call = _call(down=4, next_type="Punt")
     assert kind_of(call, 0.0, 0.0, HIGH) is Kind.OFFENSE_NOT_READY
+
+
+def test_the_offense_stopping_before_a_short_fourth_and_punting_drew_for_offsides() -> (
+    None
+):
+    call = _call(down=4, distance=2, next_type="Punt")
+    assert kind_of(call, 0.0, 0.0, HIGH) is Kind.DRAW_OFFSIDES
+
+
+def test_a_delay_of_game_between_the_timeout_and_the_punt_still_counts() -> None:
+    call = _call(down=4, distance=1, next_type="Penalty", past_flags="Punt")
+    assert kind_of(call, 0.0, 0.0, HIGH) is Kind.DRAW_OFFSIDES
+
+
+def test_not_a_hard_count_if_they_went_for_it_or_it_was_long_or_the_defense() -> None:
+    assert kind_of(_call(down=4, distance=2), 0.0, 0.0, HIGH) is not (
+        Kind.DRAW_OFFSIDES
+    )
+    assert kind_of(_call(down=4, distance=5, next_type="Punt"), 0.0, 0.0, HIGH) is (
+        Kind.OFFENSE_NOT_READY
+    )
+    call = _call(down=4, distance=2, next_type="Punt", on_offense=False)
+    assert kind_of(call, 0.0, 0.0, HIGH) is Kind.DEFENSE_NOT_READY
 
 
 def test_whatever_is_left_is_not_ready_by_side() -> None:

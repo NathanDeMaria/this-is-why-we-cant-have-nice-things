@@ -70,6 +70,7 @@ Intent isn't visible; the situation is. In order:
 |---|---|
 | clock | the clock was running, it's the last 5 minutes of a half, and the seconds stopped were worth 0.5+ points of win probability to the caller |
 | icing | the defense called it and the next play is a field goal |
+| draw offsides | the offense called it before 4th and less than 5, and then punted (looking past any delay of game or false start): the hard count to get the defense to jump didn't work |
 | high leverage | the next play's swing in win probability is in the top 10% of all snaps |
 | offense not ready | anything else the offense called |
 | defense not ready | anything else the defense called |
@@ -153,8 +154,10 @@ leading team's false "gain" from 20-30% of snaps to 0-7%.
 ## The run (2014-2026, 2026-12-08)
 
 102,207 charged timeouts over 2.88M snaps; 250 coaches with 24+ readable
-games, 142 with 60+. Of the readable timeouts: offense not ready 41%,
-defense not ready 33%, high leverage 13%, clock 10%, icing 2%.
+games, 142 with 60+. Of the readable timeouts: offense not ready 40%,
+defense not ready 33%, high leverage 13%, clock 10%, icing 2%, draw
+offsides 1.6% (about one every 20 team-games; Niumatalolo and Fleck call
+one every 7).
 
 - **Value checks out against what happened.** By kind and by quarter, the
   predicted value of one more timeout is within ~0.1 point of what one more

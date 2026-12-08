@@ -337,6 +337,9 @@ class Call(NamedTuple):
     opponent_timeouts: int
     clock_running: bool
     next_play_type: str | None
+    next_play_past_flags: str | None
+    """The next play that isn't a timeout or a pre-snap penalty: what the
+    team ran once the flags were sorted out."""
     state: GameState
 
 
@@ -560,7 +563,17 @@ def _calls(
                 opponent_timeouts=max(0, TIMEOUTS_PER_HALF - used(opponent)),
                 clock_running=clock_running(c.before, c.period),
                 next_play_type=c.after.play_type if c.after else None,
+                next_play_past_flags=_next_play_past_flags(plays.plays, c.index),
                 state=state,
             )
         )
     return out
+
+
+def _next_play_past_flags(rows: Sequence[Play], position: int) -> str | None:
+    """The type of the first row after `position` that's neither a timeout
+    nor a penalty."""
+    position += 1
+    while position < len(rows) and rows[position].play_type in ("Timeout", "Penalty"):
+        position += 1
+    return rows[position].play_type if position < len(rows) else None
