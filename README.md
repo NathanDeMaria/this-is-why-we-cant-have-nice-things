@@ -70,7 +70,7 @@ Intent isn't visible; the situation is. In order:
 |---|---|
 | clock | the clock was running, it's the last 5 minutes of a half, and the seconds stopped were worth 0.5+ points of win probability to the caller |
 | icing | the defense called it and the next play is a field goal |
-| key play | the next snap is a 4th down, a two-point try, or 3rd and goal inside the 5 |
+| high leverage | the next play's swing in win probability is in the top 10% of all snaps |
 | offense not ready | anything else the offense called |
 | defense not ready | anything else the defense called |
 
@@ -78,6 +78,24 @@ Intent isn't visible; the situation is. In order:
 didn't score, turn it over, draw a flag or (per the text) go out of
 bounds. The text marks out of bounds on ~3% of runs and catches, surely
 fewer than really went out, so this leans toward "running".
+
+**High leverage** (`leverage.py`) is the swing in the offense's win
+probability between the next play working and not, priced by the clock
+model below: a first down (or a touchdown, if the line to gain is the goal
+line) against no gain -- or, on 4th down, the other team's ball at the
+spot; for a field goal, three points against the other team's ball at the
+spot or its 20. Punts have none. It uses the play actually run, so a
+timeout before a 4th down that ends in a punt isn't high leverage. On
+4th and 2 at the opponent's 45 in a tied game in the second quarter, the
+model has the offense at 54% if it converts and 38% if it doesn't, a
+17-point swing; across 4th-down attempts within one score in the first
+three quarters the median swing is about 11. The cut for the top 10% of
+snaps is about 8-10 points.
+
+It replaced a "key play" kind -- any 4th down, a two-point try, or 3rd and
+goal inside the 5 -- that was 38% timeouts before punts and 17% second
+halves with a 17+ point margin, and never saw a big 3rd down. (Two-point
+tries can't be seen at all: ESPN folds the try into the touchdown's row.)
 
 ## 3. What a timeout is worth later (`value.py`, `wp.py`)
 
@@ -132,25 +150,32 @@ leading team's false "gain" from 20-30% of snaps to 0-7%.
 - Coaches are say-youll-remember-me's: the infobox head coach, with interim
   coaches from the date they took over. FBS only.
 
-## The first run (2014-2026, run 2026-12-08)
+## The run (2014-2026, 2026-12-08)
 
 102,207 charged timeouts over 2.88M snaps; 250 coaches with 24+ readable
-games, 142 with 60+.
+games, 142 with 60+. Of the readable timeouts: offense not ready 41%,
+defense not ready 33%, high leverage 13%, clock 10%, icing 2%.
 
 - **Value checks out against what happened.** By kind and by quarter, the
   predicted value of one more timeout is within ~0.1 point of what one more
-  actually bought. A "not ready" timeout costs about 0.4 points of win
-  probability on average; a clock timeout, spent later and closer, 1.2.
-  7.4% of team-halves hit a moment where they needed the clock stopped and
-  had nothing left.
+  actually bought. A "not ready" timeout costs about 0.3 points of win
+  probability on average; a high-leverage one 0.7; a clock timeout, spent
+  later and closer, 1.2. 7.4% of team-halves hit a moment where they needed
+  the clock stopped and had nothing left.
 - **Coaches differ, and it repeats.** Even seasons against odd, across 229
   coaches with 12+ readable games in each: timeouts per game r = 0.66,
-  "not ready" per game 0.60, WP lost per game 0.35 (2014-2023 only: 0.65,
-  0.62, 0.38). The habit is stable; its cost is noisier, because it also
+  "not ready" per game 0.63, WP lost per game 0.37 (2014-2023 only: 0.65,
+  0.63, 0.36). The habit is stable; its cost is noisier, because it also
   depends on the games. Era trends (fewer "not ready" timeouts per game
-  2014 → 2023) feed some of that, since both halves of a coach share an era.
-- **Median coach: 0.78 points a game** lost to "not ready" timeouts,
-  middle half 0.60-0.96, typical standard error 0.13.
+  2014 → 2024) feed some of that, since both halves of a coach share an era.
+- **Median coach: 0.72 points a game** lost to "not ready" timeouts.
+- **Strength.** Strong teams call fewer "not ready" timeouts, but each is
+  worth about five times as much as a weak team's (2014-2020: 0.13 points
+  at 0-20% pregame, 0.62 at 60-80%), because their games are close late
+  and they can use the time. So the raw WP-lost ranking favours good teams
+  in competitive games. Comparing a coach with an average coach of teams
+  as strong, in the same season, is the fairer read; that's a script for
+  now, not a column.
 
 Readable team-games by season: 97-100% through 2023, 78% in 2024 (the
 home-team glitch), 87% in 2025, 92% in 2026.
@@ -161,9 +186,10 @@ home-team glitch), 87% in 2025, 92% in 2026.
   blowout, so coaches of teams that win or lose big lose little per wasted
   timeout. Worth a per-timeout version, or one adjusted for how close the
   games were, beside the per-game one.
-- **Key-play timeouts halve 2020 → 2023 and come back by 2026** (0.71 →
-  0.36 → 0.70 per team-game). More likely the feed than coaching: check
-  where the timeout row sits relative to the 4th-down snap in those years.
+- **Timeouts dip 2021-2024 and come back by 2026,** in every kind:
+  high leverage 0.42 → 0.28 → 0.37 per team-game, offense not ready
+  1.11 → 0.91 → 1.28. Some is real (the 2023 clock rule, the 2024
+  two-minute timeout), some is surely the feed; unresolved.
 - "Not ready" is what's left over; its benefit (a delay of game avoided, a
   busted coverage avoided) isn't netted out.
 - The mirrorball template (Makefile, CI, ty) isn't applied yet.

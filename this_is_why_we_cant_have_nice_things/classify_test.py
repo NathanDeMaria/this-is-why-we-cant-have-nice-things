@@ -53,25 +53,35 @@ def _call(
     )
 
 
+# The swing a snap needs to be high leverage, for these tests.
+HIGH = 0.05
+
+
 def test_a_running_clock_worth_stopping_is_clock_management() -> None:
-    assert kind_of(_call(running=True), CLOCK_FLOOR) is Kind.CLOCK
+    assert kind_of(_call(running=True), CLOCK_FLOOR, 0.0, HIGH) is Kind.CLOCK
 
 
 def test_a_running_clock_worth_nothing_is_not() -> None:
-    assert kind_of(_call(running=True), 0.0) is Kind.OFFENSE_NOT_READY
+    assert kind_of(_call(running=True), 0.0, 0.0, HIGH) is Kind.OFFENSE_NOT_READY
 
 
 def test_the_defense_before_a_field_goal_is_icing() -> None:
     call = _call(on_offense=False, next_type="Field Goal Good", down=4)
-    assert kind_of(call, 0.0) is Kind.ICING
+    assert kind_of(call, 0.0, HIGH, HIGH) is Kind.ICING
 
 
-def test_fourth_down_and_third_and_goal_are_key_plays() -> None:
-    assert kind_of(_call(down=4), 0.0) is Kind.KEY_PLAY
-    assert kind_of(_call(down=3, distance=3, yardline=97), 0.0) is Kind.KEY_PLAY
-    assert kind_of(_call(down=3, distance=3, yardline=80), 0.0) is not Kind.KEY_PLAY
+def test_a_big_swing_is_high_leverage_whatever_the_down() -> None:
+    assert kind_of(_call(down=3), 0.0, HIGH, HIGH) is Kind.HIGH_LEVERAGE
+    assert kind_of(_call(down=1, on_offense=False), 0.0, HIGH, HIGH) is (
+        Kind.HIGH_LEVERAGE
+    )
+
+
+def test_a_fourth_down_that_swings_little_is_not() -> None:
+    call = _call(down=4, next_type="Punt")
+    assert kind_of(call, 0.0, 0.0, HIGH) is Kind.OFFENSE_NOT_READY
 
 
 def test_whatever_is_left_is_not_ready_by_side() -> None:
-    assert kind_of(_call(on_offense=True), 0.0) is Kind.OFFENSE_NOT_READY
-    assert kind_of(_call(on_offense=False), 0.0) is Kind.DEFENSE_NOT_READY
+    assert kind_of(_call(on_offense=True), 0.0, 0.0, HIGH) is Kind.OFFENSE_NOT_READY
+    assert kind_of(_call(on_offense=False), 0.0, 0.0, HIGH) is Kind.DEFENSE_NOT_READY

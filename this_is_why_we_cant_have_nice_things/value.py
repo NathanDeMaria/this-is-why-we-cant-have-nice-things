@@ -69,12 +69,6 @@ def _p(model, s: Snaps, g: Games, rows: np.ndarray, **kw) -> np.ndarray:
     return model.predict(X, g.season[s.game[rows]])
 
 
-def _subset(s: Snaps, rows: np.ndarray, **replace) -> Snaps:
-    return Snaps(
-        **{name: replace.get(name, getattr(s, name)[rows]) for name in Snaps._fields}
-    )
-
-
 def _second_half_kickoff_home(
     model, s: Snaps, g: Games, rows: np.ndarray
 ) -> np.ndarray:
@@ -82,8 +76,7 @@ def _second_half_kickoff_home(
     the lead it has at `rows`."""
     n = len(rows)
     receiver_home = g.receiver_home[s.game[rows]] > 0
-    kick = _subset(
-        s,
+    kick = s.take(
         rows,
         period=np.full(n, 3),
         clock=np.full(n, PERIOD_SECONDS),
@@ -134,8 +127,7 @@ def opportunities(model, s: Snaps, g: Games) -> Opportunities:
     ran_out_home = np.zeros(n)
     r = np.flatnonzero(s.ran_out)
     if len(r):
-        after = _subset(
-            s,
+        after = s.take(
             r,
             offense_home=s.end_offense_home[r],
             down=np.clip(s.end_down[r], 1, 4),

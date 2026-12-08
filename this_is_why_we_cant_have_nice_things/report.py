@@ -201,7 +201,7 @@ def write_csv(rows: Sequence[dict], path: Path) -> None:
 
 def markdown(rows: Sequence[dict]) -> str:
     header = (
-        "| coach | teams | seasons | games | timeouts | clock | icing | key play "
+        "| coach | teams | seasons | games | timeouts | clock | icing | high leverage "
         "| offense not ready | defense not ready | WP lost / game (pts) |\n"
         "|---|---|---|--:|--:|--:|--:|--:|--:|--:|--:|\n"
     )
@@ -212,7 +212,7 @@ def markdown(rows: Sequence[dict]) -> str:
     lines = [
         f"| {r['coach']} | {r['teams']} | {r['seasons']} | {r['games']} "
         f"| {r['timeouts']} | {cell(r, Kind.CLOCK)} | {cell(r, Kind.ICING)} "
-        f"| {cell(r, Kind.KEY_PLAY)} | {cell(r, Kind.OFFENSE_NOT_READY)} "
+        f"| {cell(r, Kind.HIGH_LEVERAGE)} | {cell(r, Kind.OFFENSE_NOT_READY)} "
         f"| {cell(r, Kind.DEFENSE_NOT_READY)} "
         f"| {r['wp_lost_per_game_pts']:.2f} ± {r['wp_lost_se_pts']:.2f} |"
         for r in rows
@@ -249,6 +249,7 @@ def calls_rows(valued: Sequence[Valued], team_games: Sequence[tuple]) -> list[di
                 "kind": v.kind.value,
                 "value_pts": round(100 * v.value, 3),
                 "clock_value_pts": round(100 * v.clock_value, 3),
+                "leverage_pts": round(100 * v.leverage, 3),
             }
         )
     return out

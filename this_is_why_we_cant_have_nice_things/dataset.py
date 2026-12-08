@@ -191,10 +191,33 @@ class Snaps(NamedTuple):
     end_distance: np.ndarray
     end_yardline: np.ndarray
     """Where `ran_out` plays left the ball."""
+    play: np.ndarray
+    """What was run from this snap: `SCRIMMAGE`, `PUNT` or `FIELD_GOAL`."""
     home_won: np.ndarray
 
     def __len__(self) -> int:
         return len(self.game)
+
+    def take(self, rows: np.ndarray, **replace: np.ndarray) -> Snaps:
+        """Snaps `rows`, with any column swapped for a counterfactual."""
+        return Snaps(
+            **{
+                name: replace[name] if name in replace else getattr(self, name)[rows]
+                for name in Snaps._fields
+            }
+        )
+
+
+SCRIMMAGE, PUNT, FIELD_GOAL = 0, 1, 2
+
+
+def play_kind(play_type: str | None) -> int:
+    lowered = (play_type or "").lower()
+    if "punt" in lowered:
+        return PUNT
+    if "field goal" in lowered:
+        return FIELD_GOAL
+    return SCRIMMAGE
 
 
 def _seconds_left(period, clock):
@@ -465,6 +488,7 @@ def _snap_rows(plays, snapped, end_of_play, g, home_won, cols) -> None:
             and clock_running(previous, state.period)
         )
         cols["ran_out"].append(ran_out)
+        cols["play"].append(play_kind(play.play_type))
         cols["end_offense_home"].append(end.offense_team_id == plays.home_team_id)
         cols["end_down"].append(end.down)
         cols["end_distance"].append(end.distance)

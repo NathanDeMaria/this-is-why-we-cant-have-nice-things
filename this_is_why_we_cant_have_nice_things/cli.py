@@ -23,7 +23,7 @@ import fire
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from . import report, value, wp
+from . import leverage, report, value, wp
 from .classify import classify
 from .coaches import Coaches
 from .dataset import WP_FEATURES, WP_MONOTONE, build, read_pregame, wp_features
@@ -81,7 +81,11 @@ def run(
         say("fit timeout value")
         values = value.call_values(value_model, built, built.calls)
         clock_values = value.clock_values(model, built, built.calls)
-    valued = classify(built.calls, values, clock_values)
+        swing = leverage.leverage(model, s, g)
+        say("measured leverage")
+    high_leverage = leverage.threshold(swing)
+    snap_of = np.array([c.snap for c in built.calls])
+    valued = classify(built.calls, values, clock_values, swing[snap_of], high_leverage)
     say("valued timeouts")
 
     margin = np.where(s.offense_home, s.home_lead, -s.home_lead)
@@ -115,6 +119,7 @@ def run(
             "defense": value.DEFENSE_SAVES,
         },
         "snaps": int(len(s)),
+        "high_leverage_swing_pts": round(100 * high_leverage, 2),
         "win_probability_brier_out_of_fold": {
             "all": _brier(p, won),
             "q4_last_5_within_8": _brier(p[late], won[late]),
