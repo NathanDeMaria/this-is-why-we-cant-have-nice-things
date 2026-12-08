@@ -132,11 +132,39 @@ leading team's false "gain" from 20-30% of snaps to 0-7%.
 - Coaches are say-youll-remember-me's: the infobox head coach, with interim
   coaches from the date they took over. FBS only.
 
+## The first run (2014-2026, run 2026-12-08)
+
+102,207 charged timeouts over 2.88M snaps; 250 coaches with 24+ readable
+games, 142 with 60+.
+
+- **Value checks out against what happened.** By kind and by quarter, the
+  predicted value of one more timeout is within ~0.1 point of what one more
+  actually bought. A "not ready" timeout costs about 0.4 points of win
+  probability on average; a clock timeout, spent later and closer, 1.2.
+  7.4% of team-halves hit a moment where they needed the clock stopped and
+  had nothing left.
+- **Coaches differ, and it repeats.** Even seasons against odd, across 229
+  coaches with 12+ readable games in each: timeouts per game r = 0.66,
+  "not ready" per game 0.60, WP lost per game 0.35 (2014-2023 only: 0.65,
+  0.62, 0.38). The habit is stable; its cost is noisier, because it also
+  depends on the games. Era trends (fewer "not ready" timeouts per game
+  2014 → 2023) feed some of that, since both halves of a coach share an era.
+- **Median coach: 0.78 points a game** lost to "not ready" timeouts,
+  middle half 0.60-0.96, typical standard error 0.13.
+
+Readable team-games by season: 97-100% through 2023, 78% in 2024 (the
+home-team glitch), 87% in 2025, 92% in 2026.
+
 ## Not done yet
 
-- No year-to-year reliability check: whether a coach's "not ready" rate
-  repeats season to season, which is what would make the ranking more than
-  noise.
+- **WP lost rewards decided games.** A spare timeout is worth nothing in a
+  blowout, so coaches of teams that win or lose big lose little per wasted
+  timeout. Worth a per-timeout version, or one adjusted for how close the
+  games were, beside the per-game one.
+- **Key-play timeouts halve 2020 → 2023 and come back by 2026** (0.71 →
+  0.36 → 0.70 per team-game). More likely the feed than coaching: check
+  where the timeout row sits relative to the 4th-down snap in those years.
 - "Not ready" is what's left over; its benefit (a delay of game avoided, a
   busted coverage avoided) isn't netted out.
+- The mirrorball template (Makefile, CI, ty) isn't applied yet.
 - Overtime is left out.
