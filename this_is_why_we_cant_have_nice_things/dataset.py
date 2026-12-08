@@ -194,6 +194,9 @@ class Snaps(NamedTuple):
     play: np.ndarray
     """What was run from this snap: `SCRIMMAGE`, `PUNT` or `FIELD_GOAL`."""
     home_won: np.ndarray
+    readable: np.ndarray
+    """The game's timeouts can be read (`ledger.unreadable`), so the
+    timeouts-left columns mean something."""
 
     def __len__(self) -> int:
         return len(self.game)
@@ -403,8 +406,10 @@ def build(
             )
             game_cols["season"].append(season)
 
+            bad_game = unreadable(plays, names)
             first = len(cols["game"])
             _snap_rows(plays, snapped, end_of_play, g, home_won, cols)
+            cols["readable"].extend([not bad_game] * len(snapped))
             calls.extend(_calls(plays, g, first, called, states, played_on, coaches))
 
             over = {
@@ -412,7 +417,6 @@ def build(
                 for c in called
                 if c.status is Status.OVER_LIMIT and c.caller is not None
             }
-            bad_game = unreadable(plays, names)
             for team in (plays.home_team_id, plays.away_team_id):
                 team_games.append(
                     (

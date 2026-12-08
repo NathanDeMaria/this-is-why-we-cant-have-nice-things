@@ -23,6 +23,11 @@ clock:
 
 A timeout called with `k` left is worth that prediction with `k - 1` left:
 the timeout it spent is the "one more" it no longer has.
+
+The regression is fit on readable games only. In a game with no timeouts
+logged, or every one written to the home team, both teams read as holding
+three all game, never run short, and would teach it that timeouts are worth
+less than they are.
 """
 
 from typing import NamedTuple
@@ -184,17 +189,18 @@ def first_time_short(s: Snaps, o: Opportunities) -> tuple[np.ndarray, np.ndarray
 
 def fit_value(built: Built, y_home: np.ndarray, y_away: np.ndarray) -> wp.CrossFit:
     s, g = built.snaps, built.games
-    n = len(s)
+    rows = np.flatnonzero(s.readable)
+    n = len(rows)
     X = np.vstack(
         [
-            team_features(s, g, np.ones(n, dtype=bool)),
-            team_features(s, g, np.zeros(n, dtype=bool)),
+            team_features(s, g, np.ones(n, dtype=bool), rows=rows),
+            team_features(s, g, np.zeros(n, dtype=bool), rows=rows),
         ]
     )
-    season = np.concatenate([g.season[s.game]] * 2)
+    season = np.concatenate([g.season[s.game[rows]]] * 2)
     return wp.fit(
         X,
-        np.concatenate([y_home, y_away]),
+        np.concatenate([y_home[rows], y_away[rows]]),
         season,
         TEAM_FEATURES,
         TEAM_MONOTONE,

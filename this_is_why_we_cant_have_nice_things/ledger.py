@@ -22,6 +22,13 @@ than it looks:
   possession) or at exactly 2:00 of the 2nd or 4th quarter. A blank or
   "Official" team name is an official's timeout.
 - **Duplicates.** The same team at the same clock twice.
+- **Games with no timeouts at all.** From 2021 some stats crews stopped
+  logging timeouts: 10% of games in 2021, 19% in 2023, 22% in 2024, back to
+  0.5% in 2026 (0.3-1.3% before 2021). Buffalo's home games went from 6.1
+  a game to 1.0. Those games can't say who had what left, so `unreadable`
+  says so; leaving them in read as a fall in timeouts 2021-24 and as teams
+  finishing close games with timeouts unused (a trailing team at 2:00
+  ending with none left: 62-66% every year 2014-20, 32% in 2023).
 
 `Status` says which of these a row is; only `CHARGED` rows count against a
 team's three per half. Overtime is left out of everything.
@@ -275,7 +282,12 @@ def _names_only_home(game: GamePlays, names: NameMap) -> bool:
 
 
 def unreadable(game: GamePlays, names: NameMap) -> bool:
-    """Whether nothing in `game` says who called its timeouts."""
+    """
+    Whether nothing in `game` says who called its timeouts: none were
+    logged, or (2024-25) every one was written to the home team.
+    """
+    if not any(is_timeout(play) for play in game.plays):
+        return True
     return not _row_is_caller(game) and _names_only_home(game, names)
 
 

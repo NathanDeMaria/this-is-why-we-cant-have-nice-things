@@ -43,6 +43,14 @@ the rules.
   timeout is written to the home team; one team really calling all of a
   game's 4+ happens in about 3%. Those games can't be read and are left
   out.
+- **Games with no timeouts logged.** From 2021 some stats crews stopped
+  logging timeouts: 10% of games in 2021, 14% in 2022, 19% in 2023, 22% in
+  2024, 12% in 2025, 0.5% in 2026 (0.3-1.3% in 2014-20). It's by venue --
+  Buffalo's home games went from 6.1 timeouts a game to 1.0, Akron's 5.5 to
+  0.7 -- and the rows are missing from ESPN's own feed, not lost in
+  endgame (a 2022 week has the same 608 timeouts raw and processed). Those
+  games are left out, and the timeout value model isn't fit on them: both
+  teams read as holding three all game.
 - **Over three.** Anything still over three in a team-half is left out of
   the table, with that team-game.
 
@@ -167,11 +175,11 @@ one every 7).
   the clock stopped and had nothing left.
 - **Coaches differ, and it repeats.** Even seasons against odd, across 229
   coaches with 12+ readable games in each: timeouts per game r = 0.66,
-  "not ready" per game 0.63, WP lost per game 0.37 (2014-2023 only: 0.65,
-  0.63, 0.36). The habit is stable; its cost is noisier, because it also
+  "not ready" per game 0.64, WP lost per game 0.34 (2014-2023 only: 0.65,
+  0.63, 0.37). The habit is stable; its cost is noisier, because it also
   depends on the games. Era trends (fewer "not ready" timeouts per game
   2014 → 2024) feed some of that, since both halves of a coach share an era.
-- **Median coach: 0.72 points a game** lost to "not ready" timeouts.
+- **Median coach: 0.71 points a game** lost to "not ready" timeouts.
 - **Strength.** Strong teams call fewer "not ready" timeouts, but each is
   worth about five times as much as a weak team's (2014-2020: 0.13 points
   at 0-20% pregame, 0.62 at 60-80%), because their games are close late
@@ -180,8 +188,11 @@ one every 7).
   as strong, in the same season, is the fairer read; that's a script for
   now, not a column.
 
-Readable team-games by season: 97-100% through 2023, 78% in 2024 (the
-home-team glitch), 87% in 2025, 92% in 2026.
+Readable team-games by season: 99% through 2020; 89%, 85%, 79% in
+2021-23 (unlogged games); 60% in 2024 and 77% in 2025 (unlogged games and
+the home-team glitch); 92% in 2026. With the unlogged games out, timeouts
+per team-game are flat: 2.97-3.02 in 2014-20, 2.83-2.92 in 2021-25, 3.01 in
+2026, and every kind with them.
 
 ## Not done yet
 
@@ -189,10 +200,16 @@ home-team glitch), 87% in 2025, 92% in 2026.
   blowout, so coaches of teams that win or lose big lose little per wasted
   timeout. Worth a per-timeout version, or one adjusted for how close the
   games were, beside the per-game one.
-- **Timeouts dip 2021-2024 and come back by 2026,** in every kind:
-  high leverage 0.42 → 0.28 → 0.37 per team-game, offense not ready
-  1.11 → 0.91 → 1.28. Some is real (the 2023 clock rule, the 2024
-  two-minute timeout), some is surely the feed; unresolved.
+- **2021-25 still under-count a little.** With the unlogged games out,
+  timeouts per game in 2021-23 are back to 2014-20's ~6. But a team
+  trailing by one score at 2:00 of the 4th still finishes with none left
+  less often: 62-66% every year 2014-20, then 56%, 49%, 41%, 44%, 52%
+  (2021-25) and 56% in 2026. It isn't a few venues (no venue-season
+  averages under 3.5 once unlogged games are out). Some may be timeouts
+  written to the wrong team -- late in close games the share named for
+  the leading team goes from 26-29% to 31-36% in 2020-24, then 24% in
+  2026 -- and from 2024 the two-minute timeout gives a trailing team a
+  free stop. Unresolved.
 - "Not ready" is what's left over; its benefit (a delay of game avoided, a
   busted coverage avoided) isn't netted out.
 - The mirrorball template (Makefile, CI, ty) isn't applied yet.
