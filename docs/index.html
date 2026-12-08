@@ -234,27 +234,15 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--grid);
     <h1>This is why we can't have nice things</h1>
     <p class="lede">How college football head coaches spend their timeouts, and what the wasted ones cost. FBS, <span data-meta="first"></span>&ndash;<span data-meta="last"></span>.</p>
     <p>Every team gets three timeouts a half. The best use of one is stopping the clock late in a half, when seconds turn into points. But plenty get burned earlier because the offense or the defense wasn't ready, and a timeout spent in the second quarter is one you don't have when you need the clock stopped later.</p>
-    <p>We sorted <span data-meta="timeouts"></span> timeouts from <span data-meta="games"></span> games of ESPN play-by-play into six kinds, priced the wasted ones in win probability, and lined up every head coach.</p>
-
-    <h2>Six kinds of timeout</h2>
-    <p>Nobody records why a timeout was called, so these are read off the situation: was the clock running, what came next, who had the ball.</p>
-  </div>
-  <div class="kinds" id="kinds"></div>
-
-  <div class="prose">
-    <h2>What a wasted timeout costs</h2>
-    <p>For every "not ready" timeout we ask, at the moment it was called: how much win probability is one more timeout worth later in this half? Mostly that's the clock it could stop when the team needs it: a two-minute drill, or a defense trying to get the ball back. It's averaged over games in the same situation, not judged by how this one turned out. A typical not-ready timeout costs about <span data-meta="value_not_ready"></span> percentage points of win probability. Late in close games it's much more; in blowouts, nearly nothing.</p>
-    <p><strong>Compared with expected.</strong> Good teams call fewer not-ready timeouts, but each one costs more, because their games are close late and they can turn time into points. So every coach is also compared with what an average coach called with teams as strong (by pregame win probability), in the same seasons. "vs. expected" is the difference: above zero is more than you'd expect.</p>
-    <p>The habit is real: a coach's not-ready rate in even-numbered seasons correlates <span data-meta="reliability"></span> with their rate in odd-numbered ones. Differences of a few tenths are still within the noise; the &plusmn; is one standard error.</p>
+    <p>We sorted <span data-meta="timeouts"></span> timeouts from <span data-meta="games"></span> games of ESPN play-by-play into six kinds, priced the wasted ones in win probability, and lined up every head coach. The kinds and the columns are explained below the table.</p>
   </div>
 
-  <h2>Every coach</h2>
   <div class="filters" role="group" aria-label="Filter coaches">
     <label class="search">Search
       <input type="search" id="q" placeholder="Coach or team" autocomplete="off">
     </label>
     <label>At least <input type="number" id="min-games" min="24" step="1" value="40"> games</label>
-    <label><input type="checkbox" id="active"> Coached in <span data-meta="last"></span></label>
+    <label><input type="checkbox" id="active" checked> Coached in <span data-meta="last"></span></label>
     <span class="count" id="count" aria-live="polite"></span>
   </div>
   <div class="legend" id="legend" aria-label="Kinds in the mix bar"></div>
@@ -267,6 +255,17 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--grid);
   </div>
 
   <div class="prose">
+    <h2>Six kinds of timeouts</h2>
+    <p>Nobody records why a timeout was called, so these are read off the situation: was the clock running, what came next, who had the ball.</p>
+  </div>
+  <div class="kinds" id="kinds"></div>
+
+  <div class="prose">
+    <h2>What a wasted timeout costs</h2>
+    <p>For every "not ready" timeout we ask, at the moment it was called: how much win probability is one more timeout worth later in this half? Mostly that's the clock it could stop when the team needs it: a two-minute drill, or a defense trying to get the ball back. It's averaged over games in the same situation, not judged by how this one turned out. A typical not-ready timeout costs about <span data-meta="value_not_ready"></span> percentage points of win probability. Late in close games it's much more; in blowouts, nearly nothing.</p>
+    <p><strong>Compared with expected.</strong> Good teams call fewer not-ready timeouts, but each one costs more, because their games are close late and they can turn time into points. So every coach is also compared with what an average coach called with teams as strong (by pregame win probability), in the same seasons. "vs. expected" is the difference: above zero is more than you'd expect.</p>
+    <p>The habit is real: a coach's not-ready rate in even-numbered seasons correlates <span data-meta="reliability"></span> with their rate in odd-numbered ones. Differences of a few tenths are still within the noise; the &plusmn; is one standard error.</p>
+
     <h2>What the columns mean</h2>
     <dl class="columns" id="column-notes"></dl>
 
@@ -399,7 +398,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--grid);
   }
 
   // State.
-  const state = { key: "excess_not_ready_per_game", dir: -1 };
+  const state = { key: "not_ready_per_game", dir: -1 };
   const q = document.getElementById("q");
   const minGames = document.getElementById("min-games");
   const active = document.getElementById("active");
