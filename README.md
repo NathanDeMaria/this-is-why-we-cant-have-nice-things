@@ -9,7 +9,7 @@ for s in $(seq 2014 2026); do
 done
 uv sync
 uv run python -m this_is_why_we_cant_have_nice_things.cli run --first 2014 --last 2026 --out out/full
-uv run python -m this_is_why_we_cant_have_nice_things.cli reliability --out out/full
+uv run python -m this_is_why_we_cant_have_nice_things.cli page --out out/full
 uv run pytest
 ```
 
@@ -17,8 +17,15 @@ The plays are endgame's processed layer; the pregame win probabilities are
 cassandra's ncaafb replay (`~/.cassandra/replays/ncaafb/glicko_margin_units.parquet`).
 
 `out/full/coaches.md` is the table. One row per head coach with 24+ readable
-games: games, timeouts, the count and share of each kind, and the win
-probability per game given up on the "not ready" ones.
+games: games, timeouts, the count and share of each kind, "not ready"
+timeouts per game against what an average coach called with teams as strong
+in the same seasons, and the win probability per game given up on the "not
+ready" ones.
+
+**The page.** `cli page` writes `docs/index.html`, which GitHub Pages serves:
+the kinds explained, and the coach table, sortable and filterable. It's one
+file with the numbers inlined (`site.py` fills the `page.html` template), so
+re-running `run` then `page` and committing `docs/` is the whole update.
 
 ## 1. Which rows are a team's timeout (`ledger.py`)
 
@@ -185,8 +192,8 @@ one every 7).
   at 0-20% pregame, 0.62 at 60-80%), because their games are close late
   and they can use the time. So the raw WP-lost ranking favours good teams
   in competitive games. Comparing a coach with an average coach of teams
-  as strong, in the same season, is the fairer read; that's a script for
-  now, not a column.
+  as strong, in the same season, is the fairer read: the `expected_*` and
+  `excess_*` columns.
 
 Readable team-games by season: 99% through 2020; 89%, 85%, 79% in
 2021-23 (unlogged games); 60% in 2024 and 77% in 2025 (unlogged games and

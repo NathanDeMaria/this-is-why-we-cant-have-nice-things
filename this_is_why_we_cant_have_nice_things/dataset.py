@@ -346,13 +346,24 @@ class Call(NamedTuple):
     state: GameState
 
 
+class TeamGame(NamedTuple):
+    """One team in one game: who coached it, and whether its timeouts read."""
+
+    game_id: str
+    team: str
+    season: int
+    coach: str | None
+    readable: bool
+    pregame: float | None
+    """The team's pregame win probability (cassandra's replay), if known."""
+
+
 class Built(NamedTuple):
     snaps: Snaps
     games: Games
     game_info: list[Game]
     calls: list[Call]
-    team_games: list[tuple[str, str, int, str | None, bool]]
-    """(game_id, team, season, coach, readable) for every team in a game."""
+    team_games: list[TeamGame]
 
 
 def build(
@@ -367,7 +378,7 @@ def build(
     game_cols: dict[str, list] = {name: [] for name in Games._fields}
     game_info: list[Game] = []
     calls: list[Call] = []
-    team_games: list[tuple[str, str, int, str | None, bool]] = []
+    team_games: list[TeamGame] = []
     for season in seasons:
         end_of_play = load_end(season)
         for plays in load(season):
@@ -418,13 +429,21 @@ def build(
                 if c.status is Status.OVER_LIMIT and c.caller is not None
             }
             for team in (plays.home_team_id, plays.away_team_id):
+                home = team == plays.home_team_id
                 team_games.append(
-                    (
-                        plays.game_id,
-                        team,
-                        season,
-                        coaches.head_coach(team, season, played_on),
-                        not bad_game and team not in over,
+                    TeamGame(
+                        game_id=plays.game_id,
+                        team=team,
+                        season=season,
+                        coach=coaches.head_coach(team, season, played_on),
+                        readable=not bad_game and team not in over,
+                        pregame=None
+                        if pre is None
+                        else (
+                            pre.home_win_probability
+                            if home
+                            else 1 - pre.home_win_probability
+                        ),
                     )
                 )
     return Built(

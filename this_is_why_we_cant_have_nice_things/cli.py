@@ -23,10 +23,17 @@ import fire
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from . import leverage, report, value, wp
+from . import leverage, report, site, value, wp
 from .classify import classify
 from .coaches import Coaches
-from .dataset import WP_FEATURES, WP_MONOTONE, build, read_pregame, wp_features
+from .dataset import (
+    WP_FEATURES,
+    WP_MONOTONE,
+    TeamGame,
+    build,
+    read_pregame,
+    wp_features,
+)
 from .ledger import NameMap
 from .load import DEFAULT_ROOT, load_end_of_play, load_season
 
@@ -138,13 +145,7 @@ def run(
 
     folder = Path(out)
     folder.mkdir(parents=True, exist_ok=True)
-    report.write_csv(
-        [
-            {"game_id": g, "team": t, "season": s, "coach": c, "readable": ok}
-            for g, t, s, c, ok in built.team_games
-        ],
-        folder / "team_games.csv",
-    )
+    report.write_csv([t._asdict() for t in built.team_games], folder / "team_games.csv")
     table = report.coach_table(valued, built.team_games, min_games)
     report.write_csv(table, folder / "coaches.csv")
     (folder / "coaches.md").write_text(report.markdown(table))
@@ -162,41 +163,18 @@ def reliability(
     first: int = 2014,
     last: int = 2026,
     min_games: int = 12,
-    root: str = str(DEFAULT_ROOT),
 ) -> None:
-    """
-    The even-vs-odd-season check on a finished run's `calls.csv`. Rebuilds
-    `team_games.csv` (the ledger only, no models) if the run predates it.
-    """
-    logging.getLogger("lucky_ones").setLevel(logging.ERROR)
+    """The even-vs-odd-season check on a finished run's CSVs."""
     folder = Path(out)
-    games_path = folder / "team_games.csv"
-    if not games_path.exists():
-        seasons = range(first, last + 1)
-        names = NameMap(g for s in seasons for g in load_season(s, Path(root)))
-        built = build(
-            seasons,
-            lambda s: load_season(s, Path(root)),
-            lambda s: load_end_of_play(s, Path(root)),
-            names,
-            read_pregame(),
-            Coaches(),
-        )
-        report.write_csv(
-            [
-                {"game_id": g, "team": t, "season": s, "coach": c, "readable": ok}
-                for g, t, s, c, ok in built.team_games
-            ],
-            games_path,
-        )
-    with games_path.open() as f:
+    with (folder / "team_games.csv").open() as f:
         team_games = [
-            (
-                r["game_id"],
-                r["team"],
-                int(r["season"]),
-                r["coach"] or None,
-                r["readable"] == "True",
+            TeamGame(
+                game_id=r["game_id"],
+                team=r["team"],
+                season=int(r["season"]),
+                coach=r["coach"] or None,
+                readable=r["readable"] == "True",
+                pregame=float(r["pregame"]) if r["pregame"] else None,
             )
             for r in csv.DictReader(f)
         ]
@@ -212,5 +190,11 @@ def reliability(
         print(json.dumps(report.reliability(rows, team_games, span, min_games)))
 
 
+def page(out: str = "out/full", docs: str = "docs") -> None:
+    """Write the GitHub Pages site (`docs/index.html`) from a run's CSVs."""
+    path = site.write(Path(out), Path(docs))
+    print(f"wrote {path}")
+
+
 if __name__ == "__main__":
-    fire.Fire({"run": run, "reliability": reliability})
+    fire.Fire({"run": run, "reliability": reliability, "page": page})

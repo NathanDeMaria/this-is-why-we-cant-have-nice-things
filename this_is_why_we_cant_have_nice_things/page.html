@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This is why we can't have nice things: how college football coaches spend their timeouts</title>
+<meta name="description" content="Every FBS head coach's timeouts since 2014, sorted into six kinds, with what the wasted ones cost in win probability.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --ring: rgba(11, 11, 11, 0.10);
+  --hover: rgba(11, 11, 11, 0.04);
+  --k1: #2a78d6;
+  --k2: #eb6834;
+  --k3: #1baf7a;
+  --k4: #eda100;
+  --k5: #e87ba4;
+  --k6: #008300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --ring: rgba(255, 255, 255, 0.10);
+    --hover: rgba(255, 255, 255, 0.05);
+    --k1: #3987e5;
+    --k2: #d95926;
+    --k3: #199e70;
+    --k4: #c98500;
+    --k5: #d55181;
+    --k6: #008300;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --ring: rgba(255, 255, 255, 0.10);
+  --hover: rgba(255, 255, 255, 0.05);
+  --k1: #3987e5;
+  --k2: #d95926;
+  --k3: #199e70;
+  --k4: #c98500;
+  --k5: #d55181;
+  --k6: #008300;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 40px 20px 72px; }
+.prose { max-width: 760px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 40px 0 12px; font-weight: 600; }
+p { margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--ink-2); margin-bottom: 20px; }
+a { color: var(--k1); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.kind {
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.kind h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.kind p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.tag {
+  display: inline-block;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  border: 1px solid var(--axis);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 20px 0 12px;
+}
+.filters label { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.filters input[type="search"] {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 6px 10px;
+  width: 240px;
+}
+.filters input[type="number"] {
+  font: inherit;
+  font-size: 14px;
+  width: 64px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 5px 6px;
+}
+.filters .count { margin-left: auto; font-size: 13px; color: var(--muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 78vh;
+}
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: right; white-space: nowrap; }
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--axis);
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  vertical-align: bottom;
+}
+th button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: normal;
+  max-width: 96px;
+  line-height: 1.25;
+  text-align: inherit;
+}
+th button:focus-visible { outline: 2px solid var(--k1); outline-offset: 2px; border-radius: 2px; }
+th .arrow { color: var(--muted); font-size: 11px; width: 10px; }
+th[aria-sort] .arrow { color: var(--ink); }
+th.group-start, td.group-start { border-left: 1px solid var(--grid); }
+td { border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; color: var(--ink); }
+tbody tr:hover td { background-image: linear-gradient(var(--hover), var(--hover)); }
+th.name, td.name { text-align: left; position: sticky; left: 0; z-index: 1; background: var(--surface); }
+thead th.name { z-index: 3; }
+td.name { min-width: 200px; max-width: 260px; white-space: normal; }
+td.name .who { font-weight: 550; }
+td.name .teams { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.se { color: var(--muted); font-size: 12px; margin-left: 3px; }
+td.text { text-align: left; color: var(--ink-2); }
+.mix { display: flex; gap: 2px; width: 132px; height: 8px; border-radius: 4px; overflow: hidden; }
+.mix span { height: 100%; }
+.mix span:hover { filter: brightness(1.12); }
+.empty { padding: 32px; text-align: center; color: var(--muted); }
+
+.tip {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ring);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  display: none;
+}
+.tip strong { font-weight: 650; }
+.tip .muted { margin-left: 6px; }
+
+dl.columns { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; margin: 12px 0 0; }
+dl.columns dt { font-weight: 600; }
+dl.columns dd { margin: 0; color: var(--ink-2); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--grid); font-size: 13px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  main { padding-top: 24px; }
+  h1 { font-size: 24px; }
+  .filters input[type="search"] { width: 100%; }
+  .filters label.search { flex: 1 1 100%; }
+  .filters .count { margin-left: 0; }
+  table { font-size: 13px; }
+  th, td { padding: 7px 8px; }
+  td.name { min-width: 132px; max-width: 160px; }
+  dl.columns { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="prose">
+    <h1>This is why we can't have nice things</h1>
+    <p class="lede">How college football head coaches spend their timeouts, and what the wasted ones cost. FBS, <span data-meta="first"></span>&ndash;<span data-meta="last"></span>.</p>
+    <p>Every team gets three timeouts a half. The best use of one is stopping the clock late in a half, when seconds turn into points. But plenty get burned earlier because the offense or the defense wasn't ready, and a timeout spent in the second quarter is one you don't have when you need the clock stopped later.</p>
+    <p>We sorted <span data-meta="timeouts"></span> timeouts from <span data-meta="games"></span> games of ESPN play-by-play into six kinds, priced the wasted ones in win probability, and lined up every head coach.</p>
+
+    <h2>Six kinds of timeout</h2>
+    <p>Nobody records why a timeout was called, so these are read off the situation: was the clock running, what came next, who had the ball.</p>
+  </div>
+  <div class="kinds" id="kinds"></div>
+
+  <div class="prose">
+    <h2>What a wasted timeout costs</h2>
+    <p>For every "not ready" timeout we ask, at the moment it was called: how much win probability is one more timeout worth later in this half? Mostly that's the clock it could stop when the team needs it: a two-minute drill, or a defense trying to get the ball back. It's averaged over games in the same situation, not judged by how this one turned out. A typical not-ready timeout costs about <span data-meta="value_not_ready"></span> percentage points of win probability. Late in close games it's much more; in blowouts, nearly nothing.</p>
+    <p><strong>Compared with expected.</strong> Good teams call fewer not-ready timeouts, but each one costs more, because their games are close late and they can turn time into points. So every coach is also compared with what an average coach called with teams as strong (by pregame win probability), in the same seasons. "vs. expected" is the difference: above zero is more than you'd expect.</p>
+    <p>The habit is real: a coach's not-ready rate in even-numbered seasons correlates <span data-meta="reliability"></span> with their rate in odd-numbered ones. Differences of a few tenths are still within the noise; the &plusmn; is one standard error.</p>
+  </div>
+
+  <h2>Every coach</h2>
+  <div class="filters" role="group" aria-label="Filter coaches">
+    <label class="search">Search
+      <input type="search" id="q" placeholder="Coach or team" autocomplete="off">
+    </label>
+    <label>At least <input type="number" id="min-games" min="24" step="1" value="40"> games</label>
+    <label><input type="checkbox" id="active"> Coached in <span data-meta="last"></span></label>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="legend" id="legend" aria-label="Kinds in the mix bar"></div>
+  <div class="table-wrap">
+    <table id="coaches">
+      <caption class="muted small" style="caption-side: bottom; text-align: left; padding: 10px 12px;">Click a column to sort. Rates are per game; &plusmn; is one standard error.</caption>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+
+  <div class="prose">
+    <h2>What the columns mean</h2>
+    <dl class="columns" id="column-notes"></dl>
+
+    <h2>About the data</h2>
+    <p>ESPN play-by-play, every FBS head coach with at least 24 readable games, <span data-meta="first"></span>&ndash;<span data-meta="last"></span>. Interim coaches count from the day they took over.</p>
+    <p>Not every game can be read. In 2021&ndash;25 some stadiums' stats crews logged no timeouts at all, and in 2024&ndash;25 some games credit every timeout to the home team; those games are left out, which is up to 40% of 2024. TV timeouts are dropped where they're recognisable (after scores, kicks and changes of possession, and the two-minute timeout), but some still slip in from 2024 on, so recent seasons run a little high. The "expected" columns compare like seasons with like, so that doesn't tilt them.</p>
+    <p>Method, code and caveats: <a href="https://github.com/NathanDeMaria/this-is-why-we-cant-have-nice-things">github.com/NathanDeMaria/this-is-why-we-cant-have-nice-things</a>.</p>
+  </div>
+  <footer>Built <span data-meta="built"></span>.</footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("data").textContent);
+  const META = DATA.meta;
+
+  const KINDS = [
+    { key: "offense_not_ready", name: "Offense not ready", color: "--k1", waste: true,
+      text: "The offense called it with nothing else going on: no clock worth saving, no big play next. Usually the play clock running down, a substitution mix-up, or a call that didn't get in." },
+    { key: "defense_not_ready", name: "Defense not ready", color: "--k2", waste: true,
+      text: "The defense called it with nothing else going on, usually a formation or tempo it wasn't set for." },
+    { key: "high_leverage", name: "High leverage", color: "--k3",
+      text: "Right before a play that could swing the game: whether it works moves win probability more than 90% of snaps do. Big third downs, fourth-down tries in close games." },
+    { key: "clock", name: "Clock management", color: "--k4",
+      text: "Late in a half, with the clock running, when stopping it was worth something to the team that called it. What timeouts are for." },
+    { key: "icing", name: "Icing the kicker", color: "--k5",
+      text: "The defense called it right before the other team's field goal try." },
+    { key: "draw_offsides", name: "Draw offsides", color: "--k6",
+      text: "The offense called it on 4th and short, then punted: it lined up hoping the defense would jump, and the defense didn't." },
+  ];
+
+  const fmt2 = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+  const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+
+  const COLUMNS = [
+    { key: "coach", label: "Coach", type: "text", cls: "name",
+      note: "Head coach, with the teams they coached here (most games first) and the seasons." },
+    { key: "games", label: "Games", type: "num",
+      note: "Readable games as head coach." },
+    { key: "not_ready_per_game", label: "Not ready / game", type: "num", group: true,
+      fmt: (r) => r.not_ready_per_game.toFixed(2), se: "not_ready_se",
+      note: "Offense and defense not-ready timeouts per game." },
+    { key: "expected_not_ready_per_game", label: "Expected", type: "num",
+      fmt: (r) => r.expected_not_ready_per_game.toFixed(2),
+      note: "What an average coach called, with teams as strong in the same seasons." },
+    { key: "excess_not_ready_per_game", label: "vs. expected", type: "num",
+      fmt: (r) => signed(r.excess_not_ready_per_game), se: "excess_not_ready_se",
+      note: "Not ready per game minus expected. Above zero: burns more than an average coach in their shoes." },
+    { key: "wp_lost_per_game_pts", label: "WP lost / game", type: "num", group: true,
+      fmt: (r) => fmt2(r.wp_lost_per_game_pts), se: "wp_lost_se_pts",
+      note: "Win probability given up to not-ready timeouts per game, in percentage points (1.00 = one point)." },
+    { key: "excess_wp_lost_per_game_pts", label: "WP lost vs. expected", type: "num",
+      fmt: (r) => signed(r.excess_wp_lost_per_game_pts), se: "excess_wp_lost_se_pts",
+      note: "WP lost per game minus an average coach's with teams as strong, in the same seasons." },
+    { key: "timeouts_per_game", label: "Timeouts / game", type: "num", group: true,
+      fmt: (r) => r.timeouts_per_game.toFixed(2),
+      note: "Charged timeouts per game, every kind." },
+    { key: "mix", label: "Mix", type: "none", cls: "mixcol",
+      note: "How the coach's timeouts split across the six kinds, in the order of the legend. Hover a segment for its share." },
+    ...KINDS.map((k, i) => ({
+      key: k.key + "_pct", label: k.name, type: "num", kind: k,
+      fmt: (r) => Math.round(r[k.key + "_pct"]) + "%",
+      title: (r) => r[k.key + "_n"] + " timeouts",
+      note: i === 0 ? "Share of the coach's timeouts that were each kind." : null,
+    })),
+    { key: "last_season", label: "Last season", type: "num", group: true,
+      fmt: (r) => String(r.last_season),
+      note: "Last season with a readable game." },
+  ];
+
+  // Meta into the prose. textContent throughout: names are data, not markup.
+  const metaText = {
+    first: String(META.first),
+    last: String(META.last),
+    timeouts: META.timeouts.toLocaleString("en-US"),
+    games: META.games.toLocaleString("en-US"),
+    built: META.built,
+    reliability: META.reliability_not_ready.toFixed(2),
+    value_not_ready: (
+      (META.value.offense_not_ready + META.value.defense_not_ready) / 2
+    ).toFixed(1),
+  };
+  document.querySelectorAll("[data-meta]").forEach((el) => {
+    el.textContent = metaText[el.dataset.meta] ?? "";
+  });
+
+  const swatch = (k) => {
+    const s = document.createElement("span");
+    s.className = "swatch";
+    s.style.background = `var(${k.color})`;
+    return s;
+  };
+
+  // Kind cards and the legend.
+  const kinds = document.getElementById("kinds");
+  const legend = document.getElementById("legend");
+  for (const k of KINDS) {
+    const card = document.createElement("div");
+    card.className = "kind";
+    const h = document.createElement("h3");
+    h.append(swatch(k), document.createTextNode(k.name));
+    card.append(h);
+    if (k.waste) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Counts as wasted";
+      card.append(tag);
+    }
+    const p = document.createElement("p");
+    p.textContent = k.text;
+    card.append(p);
+    kinds.append(card);
+
+    const item = document.createElement("span");
+    item.append(swatch(k), document.createTextNode(k.name));
+    legend.append(item);
+  }
+
+  // Column notes.
+  const notes = document.getElementById("column-notes");
+  for (const c of COLUMNS) {
+    if (!c.note) continue;
+    const dt = document.createElement("dt");
+    dt.textContent = c.kind ? "Offense not ready … Draw offsides" : c.label;
+    const dd = document.createElement("dd");
+    dd.textContent = c.note;
+    notes.append(dt, dd);
+  }
+
+  // State.
+  const state = { key: "excess_not_ready_per_game", dir: -1 };
+  const q = document.getElementById("q");
+  const minGames = document.getElementById("min-games");
+  const active = document.getElementById("active");
+
+  // Header.
+  const head = document.getElementById("head");
+  const headers = [];
+  for (const c of COLUMNS) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    if (c.cls === "name") th.className = "name";
+    if (c.cls === "mixcol") th.style.textAlign = "left";
+    if (c.group) th.classList.add("group-start");
+    if (c.type === "none") {
+      th.textContent = c.label;
+    } else {
+      const b = document.createElement("button");
+      b.type = "button";
+      if (c.note) b.title = c.note;
+      const arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      b.append(document.createTextNode(c.label), arrow);
+      b.addEventListener("click", () => {
+        if (state.key === c.key) state.dir = -state.dir;
+        else { state.key = c.key; state.dir = c.type === "text" ? 1 : -1; }
+        render();
+      });
+      th.append(b);
+      headers.push({ c, th, arrow });
+    }
+    head.append(th);
+  }
+
+  // Tooltip for the mix bar.
+  const tip = document.getElementById("tip");
+  const showTip = (e, k, r) => {
+    tip.replaceChildren();
+    const v = document.createElement("strong");
+    v.textContent = Math.round(r[k.key + "_pct"]) + "%";
+    const n = document.createElement("span");
+    n.className = "muted";
+    n.textContent = `${k.name} · ${r[k.key + "_n"]} of ${r.timeouts}`;
+    tip.append(v, n);
+    tip.style.display = "block";
+    const pad = 12;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + pad, y = e.clientY - h - pad;
+    if (x + w > window.innerWidth - 4) x = e.clientX - w - pad;
+    if (y < 4) y = e.clientY + pad;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  };
+  const hideTip = () => { tip.style.display = "none"; };
+
+  const body = document.getElementById("body");
+  const count = document.getElementById("count");
+
+  function cell(c, r) {
+    const td = document.createElement("td");
+    if (c.group) td.className = "group-start";
+    if (c.cls === "name") {
+      td.className = "name";
+      const who = document.createElement("span");
+      who.className = "who";
+      who.textContent = r.coach;
+      const teams = document.createElement("span");
+      teams.className = "teams";
+      const years = r.first_season === r.last_season
+        ? String(r.first_season) : `${r.first_season}–${r.last_season}`;
+      teams.textContent = `${r.teams} · ${years}`;
+      td.append(who, teams);
+    } else if (c.key === "mix") {
+      const bar = document.createElement("div");
+      bar.className = "mix";
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", KINDS.map((k) => `${k.name} ${Math.round(r[k.key + "_pct"])}%`).join(", "));
+      for (const k of KINDS) {
+        const share = r[k.key + "_pct"];
+        if (!share) continue;
+        const seg = document.createElement("span");
+        seg.style.flex = `${share} 0 0`;
+        seg.style.background = `var(${k.color})`;
+        seg.addEventListener("pointermove", (e) => showTip(e, k, r));
+        seg.addEventListener("pointerleave", hideTip);
+        bar.append(seg);
+      }
+      td.append(bar);
+    } else {
+      td.textContent = c.fmt ? c.fmt(r) : String(r[c.key]);
+      if (c.title) td.title = c.title(r);
+      if (c.se) {
+        const se = document.createElement("span");
+        se.className = "se";
+        se.textContent = "±" + r[c.se].toFixed(2);
+        td.append(se);
+      }
+    }
+    return td;
+  }
+
+  function render() {
+    const needle = q.value.trim().toLowerCase();
+    const min = Number(minGames.value) || 0;
+    const rows = DATA.coaches.filter((r) =>
+      r.games >= min &&
+      (!active.checked || r.last_season === META.last) &&
+      (!needle || r.coach.toLowerCase().includes(needle) || r.teams.toLowerCase().includes(needle))
+    );
+    const col = COLUMNS.find((c) => c.key === state.key);
+    rows.sort((a, b) => {
+      if (col.type === "text") return state.dir * a[state.key].localeCompare(b[state.key]);
+      const d = a[state.key] - b[state.key];
+      if (d) return state.dir * d;
+      return state.key === "last_season" ? state.dir * (a.first_season - b.first_season) : a.coach.localeCompare(b.coach);
+    });
+
+    for (const { c, th, arrow } of headers) {
+      if (c.key === state.key) {
+        th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        arrow.textContent = state.dir > 0 ? "▲" : "▼";
+      } else {
+        th.removeAttribute("aria-sort");
+        arrow.textContent = "";
+      }
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      for (const c of COLUMNS) tr.append(cell(c, r));
+      frag.append(tr);
+    }
+    if (!rows.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = COLUMNS.length;
+      td.className = "empty";
+      td.textContent = "No coaches match.";
+      tr.append(td);
+      frag.append(tr);
+    }
+    body.replaceChildren(frag);
+    count.textContent = `${rows.length} of ${DATA.coaches.length} coaches`;
+  }
+
+  q.addEventListener("input", render);
+  minGames.addEventListener("input", render);
+  active.addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
