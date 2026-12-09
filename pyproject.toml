@@ -1,0 +1,37 @@
+[project]
+name = "this-is-why-we-cant-have-nice-things"
+version = "0.1.0"
+description = "How college football coaches spend their timeouts, and what the wasted ones cost."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    # Plays as endgame's processed parquet stores them, the home side of each
+    # game, and the snap-by-snap state (score before the play, clock, field).
+    "lucky-ones[data]",
+    # Who coached each team-season, and the in-season changes.
+    "say-youll-remember-me",
+    "numpy>=2.4.0",
+    "pyarrow>=21.0.0",
+    # Gradient boosting with monotone constraints: the clock's win
+    # probability and the timeout value regression.
+    "scikit-learn>=1.8",
+    "threadpoolctl>=3",
+    "fire>=0.7",
+]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.14"]
+
+[tool.uv.sources]
+lucky-ones = { git = "https://github.com/NathanDeMaria/the-lucky-ones.git", rev = "6cbc46673b618153e6773bb3bde3b17901ea621f" }
+say-youll-remember-me = { git = "https://github.com/NathanDeMaria/say-youll-remember-me.git", rev = "bcab6ebeb9a0d7b33ae9c2755ca8d8e1cfe59a5d" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["this_is_why_we_cant_have_nice_things"]
